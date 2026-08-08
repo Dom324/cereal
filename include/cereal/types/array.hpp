@@ -42,7 +42,8 @@ namespace cereal
                           && std::is_arithmetic<T>::value, void>::type
   CEREAL_SAVE_FUNCTION_NAME( Archive & ar, std::array<T, N> const & array )
   {
-    ar( binary_data( array.data(), N*sizeof(T) ) );
+    ar( make_size_tag( static_cast<size_type>(array.size()) ) ); // number of elements
+    ar( binary_data( array.data(), sizeof(array) ) );
   }
 
   //! Loading for std::array primitive types
@@ -52,7 +53,8 @@ namespace cereal
                           && std::is_arithmetic<T>::value, void>::type
   CEREAL_LOAD_FUNCTION_NAME( Archive & ar, std::array<T, N> & array )
   {
-    ar( binary_data( array.data(), N*sizeof(T) ) );
+    ar( make_size_tag( static_cast<size_type>(array.size()) ) ); // number of elements
+    ar( binary_data( array.data(), sizeof(array) ) );
   }
 
   //! Saving for std::array all other types
@@ -61,6 +63,7 @@ namespace cereal
                           || !std::is_arithmetic<T>::value, void>::type
   CEREAL_SAVE_FUNCTION_NAME( Archive & ar, std::array<T, N> const & array )
   {
+    ar( make_size_tag( static_cast<size_type>(array.size()) ) ); // number of elements
     for( auto const & i : array )
       ar( i );
   }
@@ -71,6 +74,7 @@ namespace cereal
                           || !std::is_arithmetic<T>::value, void>::type
   CEREAL_LOAD_FUNCTION_NAME( Archive & ar, std::array<T, N> & array )
   {
+    ar( make_size_tag( static_cast<size_type>(array.size()) ) ); // number of elements
     for( auto & i : array )
       ar( i );
   }
